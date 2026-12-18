@@ -7,25 +7,24 @@
 // ---------------------------------------------------------------- symbols
 enum Symbol : uint8_t { SYM_SEVEN = 0, SYM_DIAMOND, SYM_BELL, SYM_CHERRY, SYM_BAR, SYM_COUNT };
 
-// Weights 2/4/6/8/10 out of 30 give an exact RTP of 25/27 = 92.59 %.
-static const uint8_t SYMBOL_WEIGHT[SYM_COUNT] = {2, 4, 6, 8, 10};
-static const uint8_t SYMBOL_MULT[SYM_COUNT]   = {100, 40, 20, 10, 5};
-static const uint8_t STRIP_LEN = 30;
+// v4 odds: weights 1/2/3/4/5 out of 15, left pair pays half.
+// RTP = (2615 + 0.5 * 600) / 3375 = 86.37 %, hit frequency 825 / 3375 = 24.4 %.
+static const uint8_t SYMBOL_WEIGHT[SYM_COUNT] = {1, 2, 3, 4, 5};
+static const uint8_t SYMBOL_MULT[SYM_COUNT]   = {150, 50, 25, 10, 6};
+static const uint8_t STRIP_LEN = 15;
 
 // One physical reel strip. Each symbol appears SYMBOL_WEIGHT times, spread out
 // so the scrolling looks mixed. Stopping on a uniformly random index therefore
-// yields each symbol with probability weight / 30.
+// yields each symbol with probability weight / 15.
 static const uint8_t REEL_STRIP[STRIP_LEN] = {
-  4, 3, 2, 4, 1, 3, 4, 2, 0, 4,
-  3, 2, 4, 3, 1, 4, 2, 3, 4, 1,
-  3, 4, 2, 0, 4, 3, 2, 1, 3, 4,
+  4, 3, 2, 4, 1, 3, 4, 2, 0, 4, 3, 2, 4, 1, 3,
 };
 
 // Total returned to the player (bet included) for a final reel line.
-// Three of a kind: bet * multiplier. Exactly two of a kind: half the bet back.
+// Three of a kind: bet * multiplier. Left pair (reel 1 = reel 2): half the bet back.
 static inline uint32_t payoutFor(const uint8_t r[3], uint16_t bet) {
   if (r[0] == r[1] && r[1] == r[2]) return (uint32_t)bet * SYMBOL_MULT[r[0]];
-  if (r[0] == r[1] || r[1] == r[2] || r[0] == r[2]) return bet / 2;
+  if (r[0] == r[1]) return bet / 2;
   return 0;
 }
 

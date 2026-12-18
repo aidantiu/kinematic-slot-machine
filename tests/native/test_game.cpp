@@ -29,18 +29,22 @@ static void testExactRtp() {
         }
     double rtp = 100.0 * paid / staked;
     std::printf("bet %3u: exact RTP %.4f %%\n", bet, rtp);
-    CHECK(std::fabs(rtp - 92.5926) < 0.001, "bet %u RTP %.4f", bet, rtp);
+    CHECK(std::fabs(rtp - 86.3704) < 0.001, "bet %u RTP %.4f", bet, rtp);
   }
 }
 
 static void testPayouts() {
   uint8_t sevens[3] = {SYM_SEVEN, SYM_SEVEN, SYM_SEVEN};
   uint8_t bars[3] = {SYM_BAR, SYM_BAR, SYM_BAR};
+  uint8_t leftPair[3] = {SYM_BELL, SYM_BELL, SYM_CHERRY};
   uint8_t pairEnds[3] = {SYM_BELL, SYM_CHERRY, SYM_BELL};
+  uint8_t rightPair[3] = {SYM_CHERRY, SYM_BELL, SYM_BELL};
   uint8_t none[3] = {SYM_BELL, SYM_CHERRY, SYM_BAR};
-  CHECK(payoutFor(sevens, 100) == 10000, "seven jackpot");
-  CHECK(payoutFor(bars, 10) == 50, "bar triple");
-  CHECK(payoutFor(pairEnds, 50) == 25, "outer pair pays half");
+  CHECK(payoutFor(sevens, 100) == 15000, "seven jackpot");
+  CHECK(payoutFor(bars, 10) == 60, "bar triple");
+  CHECK(payoutFor(leftPair, 50) == 25, "left pair pays half");
+  CHECK(payoutFor(pairEnds, 50) == 0, "outer pair pays nothing");
+  CHECK(payoutFor(rightPair, 50) == 0, "right pair pays nothing");
   CHECK(payoutFor(none, 100) == 0, "no match");
 }
 
@@ -114,8 +118,8 @@ static void testRngUniform() {
   for (int i = 0; i < n; i++) hist[rng.below(STRIP_LEN)]++;
   double chi2 = 0, e = n / (double)STRIP_LEN;
   for (int i = 0; i < STRIP_LEN; i++) chi2 += (hist[i] - e) * (hist[i] - e) / e;
-  std::printf("rng chi-square over 30 bins: %.1f (29 dof, 99.9%% cutoff 58.3)\n", chi2);
-  CHECK(chi2 < 58.3, "rng not uniform, chi2 %.1f", chi2);
+  std::printf("rng chi-square over 15 bins: %.1f (14 dof, 99.9%% cutoff 36.1)\n", chi2);
+  CHECK(chi2 < 36.1, "rng not uniform, chi2 %.1f", chi2);
 }
 
 int main() {

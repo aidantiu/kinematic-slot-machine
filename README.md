@@ -43,13 +43,13 @@ CMPE 403, Activity 12. A tabletop slot machine on an Arduino Uno R3 with a pull 
 
 | Three of a kind | Pays | Chance per reel |
 |---|---|---|
-| Seven | 100× bet | 2/30 |
-| Diamond | 40× | 4/30 |
-| Bell | 20× | 6/30 |
-| Cherry | 10× | 8/30 |
-| Bar | 5× | 10/30 |
+| Seven | 150× bet | 1/15 |
+| Diamond | 50× | 2/15 |
+| Bell | 25× | 3/15 |
+| Cherry | 10× | 4/15 |
+| Bar | 6× | 5/15 |
 
-Exactly two of a kind returns half the bet. The theoretical return to player is 25/27 = 92.59%.
+A left pair (reel 1 = reel 2, reel 3 different) returns half the bet; other pairs pay nothing. Theoretical return to player: (2615 + 0.5 × 600) / 3375 = 86.37%; hit frequency 24.4%.
 
 ## Run it in Wokwi (no hardware needed)
 

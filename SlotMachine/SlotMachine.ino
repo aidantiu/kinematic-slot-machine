@@ -592,7 +592,7 @@ void runDiag(uint16_t n, bool rows) {
   Serial.print(F(",two_kind,")); Serial.print(two);
   Serial.print(F(",none,")); Serial.println(n - three - two);
   Serial.print(F("DIAG_RTP,observed_pct,")); Serial.print(totalPay * 100.0f / totalBet, 2);
-  Serial.println(F(",theory_pct,92.59"));
+  Serial.println(F(",theory_pct,86.37"));
   diagRtpX10 = (uint16_t)(totalPay * 1000UL / totalBet);
 }
 
@@ -638,7 +638,7 @@ void enterState(AppState s) {
       if (payout > bet) {
         fbLine(0, true, three && result[0] == SYM_SEVEN ? PSTR("JACKPOT! +%lu") : PSTR("WIN! +%lu"), payout - bet);
       } else if (payout) {
-        fbLine(0, true, PSTR("2 KIND: -%lu"), (uint32_t)(bet - payout));
+        fbLine(0, true, PSTR("PAIR: -%lu"), (uint32_t)(bet - payout));
       } else {
         fbLine(0, true, PSTR("LOST -%u"), bet);
       }
