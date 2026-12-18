@@ -329,7 +329,7 @@ int8_t findUser(uint16_t id, int8_t &freeSlot, UserRecord &out) {
 int leverRest = 0;
 int leverEnd = LEVER_END_DELTA;     // effective end delta after clamping to the ADC range
 LeverPhase leverPhase = LP_WAIT_RETURN;
-uint32_t leverT0 = 0, leverSampleAt = 0;
+uint32_t leverT0 = 0, leverSampleAt = 0, leverDriftAt = 0;
 float pullSpeed = 0;               // counts per second of the last pull
 uint16_t pullMs = 0;               // time between the start and end thresholds
 bool leverStream = false;
@@ -368,7 +368,12 @@ LeverEvent leverUpdate(uint32_t now) {
       if (d < LEVER_ARM_DELTA) leverPhase = LP_ARMED;
       break;
     case LP_ARMED:
-      if (d < LEVER_ARM_DELTA && d > -LEVER_ARM_DELTA) leverRest += (v - leverRest) / 8; // follow slow drift
+      // Follow slow drift of the rest position: at most 1 count per 100 ms, so
+      // even a very slow pull is never absorbed into the rest value.
+      if (d > -8 && d < 8 && d != 0 && (int32_t)(now - leverDriftAt) >= 0) {
+        leverRest += d > 0 ? 1 : -1;
+        leverDriftAt = now + 100;
+      }
       if (d > LEVER_START_DELTA) {
         leverT0 = micros();
         leverPhase = LP_MOVING;
@@ -720,6 +725,7 @@ void updateState(uint32_t now) {
 void onLever(LeverEvent ev) {
   if (state != S_PLAY || ev == LEV_NONE) return;
   if (ev == LEV_WEAK) {
+    Serial.println(F("PULL,weak"));
     setNotice(PSTR("PULL HARDER!"), 1500);
     sfx(150, 120);
     return;
@@ -1052,6 +1058,9 @@ void loop() {
   LeverEvent ev = leverUpdate(now);
   onLever(ev);
   if (stressOn) stressStep();
+  // Fresh timestamp: input handling may have just entered a state and stamped
+  // it with a later millis(); a stale `now` would make elapsed time negative.
+  now = millis();
   updateState(now);
   soundUpdate(now);
   ledUpdate(now);

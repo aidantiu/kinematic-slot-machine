@@ -144,10 +144,18 @@ Copy these from the Serial Monitor into a spreadsheet for Section 12.8.1.
 
 Each account (ID, password, credits) is a 16-byte record with an XOR checksum and a save counter, stored in both the Uno's EEPROM and the AT24C256. The internal copy is written first, then the external one, so a power cut can damage at most one copy. On boot the newer valid copy repairs the other. Credits are saved when the lever is pulled, before the reels animate.
 
-## Game logic tests (on a PC)
+## Tests on a PC (no hardware)
+
+**Full firmware simulation** runs the real `SlotMachine.ino` against simulated parts: LCD, keypad, lever, internal EEPROM, AT24C256 with its 5 ms write cycle, power cuts, and swapping the chip to a blank Uno.
+
+```sh
+c++ -std=c++17 -O1 -w -I tests/sim/mock -I SlotMachine tests/sim/sim_test.cpp -o /tmp/sim_test && /tmp/sim_test
+```
+
+It scripts every flow: new player and forced password change, lockout, bets, weak pulls, 60 spins with a credit check on each, quit, diagnostic, mute, a power cut at every byte of a save, portability, a missing AT24C256, LCD at 0x3F, and the admin commands.
+
+**Game logic tests** check the exact RTP, that reels always stop on the drawn symbol, the save-record checksum against interrupted writes, and the random number spread:
 
 ```sh
 c++ -std=c++17 -I SlotMachine tests/native/test_game.cpp -o /tmp/test_game && /tmp/test_game
 ```
-
-They check the exact RTP, that reels always stop on the drawn symbol, the save-record checksum against interrupted writes, and the random number spread.
